@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Performance Prediction</title>
+<script>
+async function sendData(event) {
+    event.preventDefault();
+
+    const studytime = parseInt(document.getElementById("studytime").value);
+    const failures = parseInt(document.getElementById("failures").value);
+    const famrel = parseInt(document.getElementById("famrel").value);
+    const G1 = parseInt(document.getElementById("G1").value);
+    const G2 = parseInt(document.getElementById("G2").value);
+    const absences = parseInt(document.getElementById("absences").value);
+    const Walc = parseInt(document.getElementById("Walc").value);
+    const Dalc = parseInt(document.getElementById("Dalc").value);
+    const Fedu = parseInt(document.getElementById("Fedu").value);
+    const Medu = parseInt(document.getElementById("Medu").value);
+    const traveltime = parseInt(document.getElementById("traveltime").value);
+
+    const data = {
+        studytime, failures, famrel, G1, G2, absences, Walc, Dalc,
+        Fedu, Medu, traveltime,
+        Mjob: document.getElementById("Mjob").value,
+        schoolsup: document.getElementById("schoolsup").value
+    };
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.prediction !== undefined) {
+            document.getElementById("output").textContent = `Prediction: ${result.prediction}`;
+        } else if (result.error) {
+            document.getElementById("output").textContent = "Error: " + result.error;
+        }
+    } catch (err) {
+        document.getElementById("output").textContent = "Error: " + err;
+    }
+}
+</script>
+</head>
+<body>
+<h2>Student Performance Prediction Demo</h2>
+<form id="studentForm" onsubmit="sendData(event)">
+
+<label>Study Time (1-4):</label>
+<input type="number" id="studytime" min="1" max="4" required><br><br>
+
+<label>Failures (0-4):</label>
+<input type="number" id="failures" min="0" max="4" required><br><br>
+
+<label>Family Relation (1-5):</label>
+<input type="number" id="famrel" min="1" max="5" required><br><br>
+
+<label>G1 (1-20):</label>
+<input type="number" id="G1" min="1" max="20" required><br><br>
+
+<label>G2 (1-20):</label>
+<input type="number" id="G2" min="1" max="20" required><br><br>
+
+<label>Absences (≥0):</label>
+<input type="number" id="absences" min="0" required><br><br>
+
+<label>Weekend Alcohol (Walc 1-5):</label>
+<input type="number" id="Walc" min="1" max="5" required><br><br>
+
+<label>Workday Alcohol (Dalc 1-5):</label>
+<input type="number" id="Dalc" min="1" max="5" required><br><br>
+
+<label>Father Education (Fedu 1-5):</label>
+<input type="number" id="Fedu" min="1" max="5" required><br><br>
+
+<label>Mother Education (Medu 1-5):</label>
+<input type="number" id="Medu" min="1" max="5" required><br><br>
+
+<label>Travel Time (1-4):</label>
+<input type="number" id="traveltime" min="1" max="4" required><br><br>
+
+<label>Mother Job:</label>
+<select id="Mjob">
+<option value="other">Other</option>
+<option value="services">Services</option>
+<option value="at_home">At Home</option>
+<option value="teacher">Teacher</option>
+<option value="health">Health</option>
+</select><br><br>
+
+<label>School Support:</label>
+<select id="schoolsup">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select><br><br>
+
+<button type="submit">Predict</button>
+</form>
+
+<h3 id="output"></h3>
+</body>
+</html>
